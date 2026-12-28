@@ -385,16 +385,18 @@ function loop(now) {
     q.g.position.copy(q.b);
     q.g.scale.y = q.t.y - q.b.y;
   });
-
-  wheel.rotation.z = st.steer * 16;
+    wheel.rotation.z = st.steer * 16;
   hand.forEach((q) => {
     const a = st.steer * 16;
     q.h.position.set(q.s * 0.18 * Math.cos(a) - 0.02 * Math.sin(a), q.s * 0.18 * Math.sin(a) + 0.02 * Math.cos(a), 0.02);
     q.h.rotation.z = a;
-    const p = bodyG.worldToLocal(q.h.getWorldPosition(V())), sh = V(0.45 + q.s * 0.2, 1.15, 0.1);
+    q.h.updateMatrixWorld(true);
+    const p = bodyG.worldToLocal(q.h.getWorldPosition(V()));
+    const sh = V(0.45 + q.s * 0.2, 1.15, 0.1);
+    const len = Math.min(0.65, sh.distanceTo(p));
     q.arm.position.copy(sh).add(p).multiplyScalar(0.5);
-    q.arm.lookAt(bodyG.localToWorld(p));
-    q.arm.scale.z = sh.distanceTo(p);
+    q.arm.lookAt(bodyG.localToWorld(p.clone()));
+    q.arm.scale.z = len;
   });
   knob.position.z = -0.28 + (st.gear > 0 ? -0.1 : st.gear < 0 ? 0.1 : 0);
   hbG.rotation.x += ((st.hb ? -0.55 : 0) - hbG.rotation.x) * Math.min(1, dt * 12);
