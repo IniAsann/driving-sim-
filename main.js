@@ -357,33 +357,44 @@ function loop(now) {
     } else st.spd = 0;
   }
 
-  const gy = Math.max(
-    world.gh(car.position.x, car.position.z),
-    ...wheels.map((w) => {
-      const p = w.g.getWorldPosition(V());
-      return world.gh(p.x, p.z);
-    })
-  );
-  if (!st.y && gy) st.y = gy;
-  st.vy += ((gy - st.y) * 90 - st.vy * 14) * dt;
-  st.y += st.vy * dt;
-  car.position.y = st.y;
-  const lat = (st.spd * st.spd * Math.tan(st.steer)) / 2.7;
-  st.roll += (Math.max(-0.07, Math.min(0.07, lat * 0.008)) - st.roll) * Math.min(1, dt * 8);
-  st.pitchB += (Math.max(-0.05, Math.min(0.05, -ay * 0.004)) - st.pitchB) * Math.min(1, dt * 8);
-  bodyG.rotation.z = st.roll;
-  bodyG.rotation.x = st.pitchB;
+    // tinggi tanah di bawah tiap roda
+  const h = wheels.map((w) => {
+    const p = w.g.getWorldPosition(V());
+    return world.gh(p.x, p.z);
+  });
+  let gy = 0, gp = 0, gr = 0;
+  wheels.forEach((w, i) => {
+    gy += h[i] / 4;
+    gp += ((w.front ? 1 : -1) * h[i]) / (2 * 2.9);    // depan vs belakang
+    gr += (Math.sign(w.g.position.x) * h[i]) / (2 * 1.9); // kanan vs kiri
+  });
 
-  wheels.forEach((w) => {
+  const lim = (x, m) => Math.max(-m, Math.min(m, x));
+  const dive = Math.abs(ay) < 1 ? 0 : lim(ay * 0.004, 0.06); // rem: hidung turun
+  const lat = (st.spd * st.spd * Math.tan(st.steer)) / 2.7;
+  const lean = -lim(lat * 0.008, 0.06); // miring ke luar tikungan
+
+  // pegas + peredam, jadi ada ayunan balik
+  st.vy += ((gy - st.y) * 90 - st.vy * 10) * dt;
+  st.y += st.vy * dt;
+  st.pv += ((gp + dive - st.pitchB) * 70 - st.pv * 7) * dt;
+  st.pitchB += st.pv * dt;
+  st.rv += ((gr + lean - st.roll) * 70 - st.rv * 9) * dt;
+  st.roll += st.rv * dt;
+
+  car.position.y = st.y;
+  bodyG.rotation.x = st.pitchB;
+  bodyG.rotation.z = st.roll;
+
+  wheels.forEach((w, i) => {
     if (w.front) w.g.rotation.y = st.steer;
     w.r.rotation.x -= (st.spd * dt) / 0.38;
-    const p = w.g.getWorldPosition(V());
-    w.g.position.y = Math.max(0.28, Math.min(0.5, 0.39 + world.gh(p.x, p.z) - st.y));
+    w.g.position.y = Math.max(0.22, Math.min(0.56, 0.39 + h[i] - st.y));
   });
   sprs.forEach((q, i) => {
     q.b.y = wheels[i].g.position.y - 0.05;
     q.g.position.copy(q.b);
-    q.g.scale.y = q.t.y - q.b.y;
+    q.g.scale.y = q.t.y + q.b.x * st.roll - q.b.z * st.pitchB - q.b.y; // per ikut bodi
   });
     wheel.rotation.z = st.steer * 16;
   hand.forEach((q) => {
