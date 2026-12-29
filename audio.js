@@ -106,11 +106,13 @@ function sfxStalk(){cabinSfx((g,t)=>{burst(g,t,.02,'bandpass',1600,3,.55);thump(
 function sfxHaz(){cabinSfx((g,t)=>{burst(g,t,.025,'bandpass',1900,2.5,.6);thump(g,t,320,.05,.35)})}
 function snd(buf,v){if(!AC||!buf||v<=0)return;const o=AC.createBufferSource(),g=AC.createGain();o.buffer=buf;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start()}
 const sndBeep = new Audio('unlock.mp3');
+let lockT=0;
 function sfxLock(unlock = false) {
+  clearTimeout(lockT);
   sndBeep.currentTime = 0;
   sndBeep.play().catch(() => {});
   if (!unlock) {
-    setTimeout(() => {
+    lockT = setTimeout(() => {
       sndBeep.pause();
       sndBeep.currentTime = 0;
     }, 120); // atur angka ini (ms) sampai pas di ujung "tit" pertama
