@@ -93,6 +93,12 @@ box(1.3,.06,.03,red,0,-.75,.29,tr);box(.44,.12,.02,white,0,-.93,.29,tr);slab([[2
 for(const x of[-.78,.78])box(.04,.04,1.7,silver,x,1.87,.75,car);box(.04,.1,.16,paint,0,1.86,1.75,car);
 for(const[n,d]of[['Pintu kanan depan',1],['Pintu kiri depan',-1]]){const g=doors[n].g;box(.3,.045,.055,paint,d*.13,1.12,.1,g);box(.2,.15,.13,paint,d*.28,1.18,.07,g);box(.22,.15,.04,dark,d*.28,1.18,.155,g);box(.12,.11,.08,paint,d*.28,1.18,-.03,g);box(.2,.02,.13,paint,d*.28,1.265,.07,g);
  mirror(.2,.125,200,125,g,d*.28,1.18,.178,38,(c)=>{c.position.copy(bodyG.localToWorld(V(d*1.4,1.18,.5)));c.lookAt(bodyG.localToWorld(V(d*9,.9,40)))})}
+// engsel lipat spion (pivot di pangkal batang)
+const spion=[['Pintu kanan depan',1],['Pintu kiri depan',-1]].map(([n,d])=>{const g=doors[n].g,p=new T.Group();p.position.set(d*.02,1.12,.1);
+ for(const o of g.children.filter(o=>o.position.x*d>.1&&o.position.y>1.1)){o.position.sub(p.position);p.add(o)}
+ g.add(p);return{p,d}});
+function updateSpion(dt,lipat){for(const{p,d}of spion)p.rotation.y+=((lipat?-d*1.2:0)-p.rotation.y)*Math.min(1,dt*5)}
+
 // dasbor: layar tengah, ventilasi, garis perak, tombol hazard, tuas
 box(.36,.22,.03,black,0,1.2,-.64,car);box(.32,.18,.01,M(0x1d3a55,{emissive:0x10253a}),0,1.2,-.62,car);
 for(const x of[-.78,-.12,.12,.82]){box(.16,.08,.02,black,x,.97,-.6,car);box(.17,.012,.02,silver,x,1.015,-.59,car)}
