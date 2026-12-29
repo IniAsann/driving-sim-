@@ -105,3 +105,14 @@ function cabinSfx(f){if(!AC||!st.inCar||st.third)return;const g=AC.createGain();
 function sfxStalk(){cabinSfx((g,t)=>{burst(g,t,.02,'bandpass',1600,3,.55);thump(g,t,260,.06,.3);burst(g,t+.05,.015,'bandpass',2200,3,.25)})}   // tuas sein tersenggol: tak-tk
 function sfxHaz(){cabinSfx((g,t)=>{burst(g,t,.025,'bandpass',1900,2.5,.6);thump(g,t,320,.05,.35)})}
 function snd(buf,v){if(!AC||!buf||v<=0)return;const o=AC.createBufferSource(),g=AC.createGain();o.buffer=buf;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start()}
+const sndBeep = new Audio('unlock.mp3');
+function sfxLock(unlock = false) {
+  sndBeep.currentTime = 0;
+  sndBeep.play().catch(() => {});
+  if (!unlock) {
+    setTimeout(() => {
+      sndBeep.pause();
+      sndBeep.currentTime = 0;
+    }, 120); // atur angka ini (ms) sampai pas di ujung "tit" pertama
+  }
+}
