@@ -1,15 +1,15 @@
-
 box(.1,.08,.05,dark,0,0,0,wheel);for(const x of[-.12,.12])box(.05,.03,.03,silver,x,0,.02,wheel);
 const stK=new T.Group();stK.position.set(.08,-.09,-.06);col.add(stK);box(.15,.02,.02,dark,.075,0,0,stK);box(.035,.045,.035,silver,.165,0,0,stK);
 const wpK=new T.Group();wpK.position.set(-.08,-.09,-.06);col.add(wpK);box(.15,.02,.02,dark,-.075,0,0,wpK);box(.035,.045,.035,silver,-.165,0,0,wpK);
-const st={engine:false,head:false,haz:false,sein:0,night:false,inCar:true,wiper:false,seat:0,third:false,gear:0,hb:false,ac:1},keys={};
+const st={engine:false,head:false,haz:false,sein:0,night:false,inCar:true,wiper:false,seat:0,third:false,gear:0,hb:false,ac:1,locked:false},keys={};
 let jx=0,jy=0,wt=0,ds=0,fr=0,pS=0,wh=[.02,.02,.02,.02],SH=.02,SP=0,SR=0,SvH=0,SvP=0,SvR=0;const CL=[[-.95,-1.45],[-.95,1.45],[.95,-1.45],[.95,1.45]];
 let speed=0,steer=0,yaw=0,look=0,pitch=-.22,msgT=0;
 const me=V(0,1.65,0),$=id=>document.getElementById(id);
 function say(t){$('msg').textContent=t;msgT=3}
-function sit(i){st.seat=i;st.inCar=true;doors[seats[i][2]].open=false;look=0;pitch=-.22;jx=jy=0;$('knob').style.transform=''}
+function sit(i){if(st.locked&&!st.inCar)return say('Mobil terkunci');{st.seat=i;st.inCar=true;doors[seats[i][2]].open=false;look=0;pitch=-.22;jx=jy=0;$('knob').style.transform=''}}
 function leave(){if(Math.abs(speed)>.5)return say('Hentikan mobil dulu');
- const[x,z,d]=seats[st.seat],s=Math.sign(x)||-1;doors[d].open=true;st.inCar=false;st.seat=-1;speed=0;
+ if(st.locked)return say('Buka kunci dulu'); 
+const[x,z,d]=seats[st.seat],s=Math.sign(x)||-1;doors[d].open=true;st.inCar=false;st.seat=-1;speed=0;
  car.updateMatrixWorld();me.copy(bodyG.localToWorld(V(s*2.3,1.65,z)));look=s*Math.PI/2;pitch=-.4}
 // badan pemain (terlihat di kamera orang ketiga)
 const body=new T.Group();S.add(body);box(.45,.65,.25,shirt,0,1.05,0,body);box(.28,.28,.28,skin,0,1.55,0,body);
@@ -30,16 +30,19 @@ const acts=[['Kamera','k',()=>st.third=!st.third,()=>st.third],
 ['AC','x',()=>{st.ac=st.ac?0:1},()=>st.ac>0],
 ['Kaca','g',()=>$('wmenu').hidden=!$('wmenu').hidden,()=>!$('wmenu').hidden],
 ['Siang/malam','n',()=>st.night=!st.night],
-['Wiper','v',()=>st.wiper=!st.wiper,()=>st.wiper]];
+['Wiper','v',()=>st.wiper=!st.wiper,()=>st.wiper],
+['Lock','u',()=>{if(st.seat>0)return say('Hanya pengemudi');
+ if(!st.locked&&Object.values(doors).some(d=>d.open))return say('Tutup pintu, kap, dan bagasi dulu');
+ st.locked=!st.locked;sfxLock(!st.locked);say(st.locked?'Mobil terkunci':'Kunci terbuka')},()=>st.locked]];
 function btn(label,fn,p){const b=document.createElement('button');b.textContent=label;b.onpointerdown=e=>{e.preventDefault();fn()};p.append(b);return b}
-const btns=acts.map(a=>({b:btn(a[0],a[2],$('k'===a[1]||'n'===a[1]?'top':'zhcb'.includes(a[1])?'bot':'e'===a[1]?'side':'menu')),on:a[3]}));
+const btns=acts.map(a=>({b:btn(a[0],a[2],$('knu'.includes(a[1])?'top':'zhcb'.includes(a[1])?'bot':'e'===a[1]?'side':'menu')),on:a[3]}));
 const WN=[['Kanan depan','Pintu kanan depan'],['Kiri depan','Pintu kiri depan'],['Kanan belakang','Pintu kanan belakang'],['Kiri belakang','Pintu kiri belakang']];
 const wb=WN.map(([l,n])=>{const b=btn(l+' ▲',()=>{doors[n].wd=!doors[n].wd;b.textContent=l+(doors[n].wd?' ▼':' ▲')},$('wmenu'));return b});
 btn('Semua',()=>{const dn=WN.some(([,n])=>!doors[n].wd);WN.forEach(([l,n],i)=>{doors[n].wd=dn;wb[i].textContent=l+(dn?' ▼':' ▲')})},$('wmenu'));
 const more=btn('⋯',()=>{$('menu').hidden=!$('menu').hidden},$('side'));btns.push({b:more,on:()=>!$('menu').hidden});
 btn('🚪',leave,$('side')).title='Keluar mobil';
 const sits=seats.map((q,i)=>{const b=btn('👆',()=>sit(i),document.body);b.className='h';return{b,i,x:q[0],p:V(q[0],.95,q[1])}});
-const handles=Object.values(doors).map(d=>{const b=btn('👆',()=>d.open=!d.open,document.body);b.className='h';return{d,b}});
+const handles=Object.values(doors).map(d=>{const b=btn('👆',()=>{if(st.locked)return say('Mobil terkunci');d.open=!d.open},document.body);b.className='h';return{d,b}});
 const stick=$('stick');
 function joy(e){const r=stick.getBoundingClientRect();let x=(e.clientX-r.left-65)/45,y=(e.clientY-r.top-65)/45;const n=Math.max(1,Math.hypot(x,y));jx=x/n;jy=y/n;$('knob').style.transform=`translate(${jx*40}px,${jy*40}px)`}
 stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);joy(e)};
@@ -110,7 +113,8 @@ function loop(now){
   bodyG.rotation.x=SP;bodyG.rotation.z=SR;bodyG.position.y=SH;car.position.y=0;
   wheels.forEach((w,i)=>{const[lx,lz]=CL[i],yb=SH-lz*SP+lx*SR;w.g.position.y=.39+Math.min(yb+.16,Math.max(wh[i],yb-.16))})}
  for(const k of['x','z'])if(Math.abs(car.position[k])>980){car.position[k]=Math.sign(car.position[k])*980;speed=0;say('Ujung peta, putar balik')}
- for(const d of Object.values(doors)){d.g.rotation[d.axis]+=((d.open?d.max:0)-d.g.rotation[d.axis])*Math.min(1,dt*6);if(d.win){const dy=(d.wd?-.62:0)-d.win.position.y;d.win.position.y+=Math.sign(dy)*Math.min(Math.abs(dy),.182*dt)}}
+ for(const d of Object.values(doors)){d.g.rotation[d.axis]+=((d.open?d.max:0)-d.g.rotation[d.axis])*Math.min(1,dt*6);if(d.win){const dy=(d.wd?-.62:0)-d.win.position.y;d.win.position.y+=Math.sign(dy)*Math.min(Math.abs(dy),.182*dt)}
+   updateSpion(dt,st.locked);
  const ang=steer*3*Math.PI,k=Math.min(1,Math.abs(ang)/1.2);wheel.rotation.z=ang;sw.style.transform=`rotate(${-ang}rad)`;
  // tangan bergantian: ikut memutar, lalu diangkat dan pindah pegangan
  for(const h of hand){const p=((ang/2.4+.375+(h.s>0?.5*k:0))%1+1)%1,back=p>=.75,a=back?.8-(p-.75)*6.4:-.8+p/.75*1.6;
@@ -161,4 +165,5 @@ function loop(now){
  if(st.inCar&&!st.third){fr++;mirrors.forEach((q,i)=>{if(i&&(fr+i)%2)return;q.place(q.c);R.setRenderTarget(q.rt);R.render(S,q.c);R.setRenderTarget(null)})}
  R.render(S,cam);requestAnimationFrame(loop);
 }
-requestAnimationFrame(loop);
+               }           
+requestAnimationFrame(loop);            
