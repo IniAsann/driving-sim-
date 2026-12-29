@@ -1,14 +1,24 @@
-# Konteks Proyek: Jalan Santai (Simulator Mengemudi Web Three.js)
+# CONTEXT — Jalan Santai: Simulator Mengemudi (`kingofr/driving-sim-`)
 
-## Arsitektur File (ES Modules + Three.js r128 Global)
-- `index.html`: Kerangka HTML & kontrol sentuh (setir SVG, Gas/Rem, joystick), memuat `three.min.js` r128 dari CDN dan `main.js` sebagai module.
-- `style.css`: Layout responsif kontrol sentuh layar HP dan media query landscape.
-- `sounds.js`: Konstanta Base64 WAV (`SK`, `SO`, `DO`, `DC`, `EA`, `EB`, `EC`, `ES`, `EI`, `ER`, `WSX`). **JANGAN unggah/baca file ini ke AI kecuali saat mengubah aset suara.**
-- `audio.js`: Modul Web Audio API (`createAudioSystem`) untuk suara mesin CVT, kompresor/kipas AC, sein, pintu, dan kaca jendela.
-- `world.js`: Generator kota 2000x2000 (`buildWorld`), jalan arteri/lokal, zebra cross, lampu jalan malam (`poolMat`), polisi tidur, mobil parkir, dan grid kolisi (`cgrid`, `obs`, `gh`).
-- `car.js`: Model 3D mobil SUV putih setir kanan (`createCar`) dengan `ACESFilmicToneMapping`, suspensi pegas oranye (`sprs`), 6 pintu/kap/bagasi (`doors`), kaca elektrik, wiper, 3 spion (`mirrors`), cluster instrumen digital penuh (`drawCluster`), dan karakter/tangan pengemudi.
-- `main.js`: State utama (`st`), tombol UI (`Kamera`, `Siang/malam`, `P`, `Pindah kursi`), kontrol sentuh, fisika suspensi (`roll`, `pitchB`, `vy`), dan `requestAnimationFrame(loop)`.
+Live URL: https://kingofr.github.io/driving-sim-/
 
-## Aturan Kerja AI
-- Selalu gunakan `THREE` global (bukan `import * as THREE`).
-- Tampilkan hanya fungsi atau bagian kode yang diubah agar hemat token dan mudah disalin di layar HP.
+## Arsitektur Kode (PENTING — BACA SEBELUM EDIT)
+- **TIDAK menggunakan ES Modules.** Jangan gunakan `type="module"`, `import`, atau `export` di file mana pun.
+- Semua file JavaScript dimuat menggunakan tag `<script src="...">` klasik di `index.html`, sehingga seluruh variabel dan fungsi global saling terhubung langsung.
+- Nama file sensitif huruf besar/kecil di GitHub Pages (gunakan huruf kecil semua).
+
+## Urutan Pemanggilan Script di `index.html`
+1. `https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js` (Three.js r128)
+2. `sounds.js` — Data audio base64 (`const SK`, `WSX`, `EA`, `EC`, `ES`). Kata `export` sudah dihapus agar kompatibel dengan skrip global.
+3. `audio.js` — Setup `AudioContext` (`AC`, `sTick`, `sTock`), `audioInit()`, `voices()`, `engineAudio(dt)`, `sfxInit()`, `sfxDoor()`, `sfxWin()`, sampai `function snd(buf, v)`.
+4. `world.js` — Diawali setup global `T` (`THREE`), `R` (renderer), `S` (scene), `cam`, `size()`, `M`, `box()`, `hemi` di baris 1–7, dilanjutkan generasi kota, jalan, bangunan, dan tabrakan.
+5. `car.js` — Model mobil, roda (`wheels`), pintu (`doors`), setir (`wheel`), kursi (`seats`), dan bodi.
+6. `main.js` — Kontrol (`st`, `acts`, input), sosok pemain (`body`, `fig`), dan *game loop* utama (`function loop(now)` sampai `requestAnimationFrame(loop)`).
+
+## Styling
+- `style.css` — Seluruh CSS terpisah dari HTML.
+
+## Aturan Modifikasi untuk AI
+- Selalu pertahankan struktur skrip global (tanpa `import`/`export` dan tanpa `type="module"`).
+- Saat memberikan perubahan kode, sebutkan nama file, lokasi baris/fungsi yang diganti, dan cukup berikan fungsi atau blok yang berubah saja agar mudah di-copy-paste di Acode.
+- Status saat ini: Visual, kontrol, dan audio sudah berjalan normal 100% di GitHub Pages.
