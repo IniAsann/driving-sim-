@@ -1,3 +1,4 @@
+
 box(.1,.08,.05,dark,0,0,0,wheel);for(const x of[-.12,.12])box(.05,.03,.03,silver,x,0,.02,wheel);
 const stK=new T.Group();stK.position.set(.08,-.09,-.06);col.add(stK);box(.15,.02,.02,dark,.075,0,0,stK);box(.035,.045,.035,silver,.165,0,0,stK);
 const wpK=new T.Group();wpK.position.set(-.08,-.09,-.06);col.add(wpK);box(.15,.02,.02,dark,-.075,0,0,wpK);box(.035,.045,.035,silver,-.165,0,0,wpK);
@@ -113,7 +114,7 @@ function loop(now){
   bodyG.rotation.x=SP;bodyG.rotation.z=SR;bodyG.position.y=SH;car.position.y=0;
   wheels.forEach((w,i)=>{const[lx,lz]=CL[i],yb=SH-lz*SP+lx*SR;w.g.position.y=.39+Math.min(yb+.16,Math.max(wh[i],yb-.16))})}
  for(const k of['x','z'])if(Math.abs(car.position[k])>980){car.position[k]=Math.sign(car.position[k])*980;speed=0;say('Ujung peta, putar balik')}
- for(const d of Object.values(doors)){d.g.rotation[d.axis]+=((d.open?d.max:0)-d.g.rotation[d.axis])*Math.min(1,dt*6);if(d.win){const dy=(d.wd?-.62:0)-d.win.position.y;d.win.position.y+=Math.sign(dy)*Math.min(Math.abs(dy),.182*dt)}
+ for(const d of Object.values(doors)){d.g.rotation[d.axis]+=((d.open?d.max:0)-d.g.rotation[d.axis])*Math.min(1,dt*6);if(d.win){const dy=(d.wd?-.62:0)-d.win.position.y;d.win.position.y+=Math.sign(dy)*Math.min(Math.abs(dy),.182*dt)}}
    updateSpion(dt,st.locked);
  const ang=steer*3*Math.PI,k=Math.min(1,Math.abs(ang)/1.2);wheel.rotation.z=ang;sw.style.transform=`rotate(${-ang}rad)`;
  // tangan bergantian: ikut memutar, lalu diangkat dan pindah pegangan
@@ -165,5 +166,5 @@ function loop(now){
  if(st.inCar&&!st.third){fr++;mirrors.forEach((q,i)=>{if(i&&(fr+i)%2)return;q.place(q.c);R.setRenderTarget(q.rt);R.render(S,q.c);R.setRenderTarget(null)})}
  R.render(S,cam);requestAnimationFrame(loop);
 }
-               }           
+                         
 requestAnimationFrame(loop);            
