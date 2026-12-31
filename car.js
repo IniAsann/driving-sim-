@@ -32,7 +32,7 @@ const sprs=wheels.map(w=>{const g=new T.Group();car.add(g);const rm=M(0xff7a00);
  const rod=new T.Mesh(new T.CylinderGeometry(.03,.03,1,6),M(0xb8bec4));rod.position.y=.5;g.add(rod);const sx=Math.sign(w.g.position.x)*.84,sz=w.g.position.z;return{g,b:V(sx,.34,sz),t:V(sx,.88,sz)}});
 wheels.forEach(w=>box(.2,.38,.95,liner,Math.sign(w.g.position.x)*.7,.66,w.g.position.z,car));
 // interior
-box(1.8,.38,.35,dark,0,.95,-.78,car);box(.25,.25,1,dark,0,.6,-.1,car);
+box(1.8,.38,.3,dark,0,.95,-.755,car);box(.25,.25,1,dark,0,.6,-.1,car);
 // 7 kursi dengan sandaran kepala
 const seats=[[.45,.12,'Pintu kanan depan'],[-.45,.12,'Pintu kiri depan'],[.55,1,'Pintu kanan belakang'],[-.55,1,'Pintu kiri belakang'],[0,1,'Pintu kiri belakang'],[.4,1.65,'Pintu kanan belakang'],[-.4,1.65,'Pintu kiri belakang']];
 for(const[x,z]of seats){box(.5,.14,.48,seat,x,.65,z,car);box(.5,.68,.11,seat,x,.99,z+.3,car).rotation.x=.12;box(.26,.18,.1,seat,x,1.42,z+.36,car)}
@@ -55,10 +55,21 @@ function door(name,side,z,len){const g=hinge(name,side*.95,0,z,'y',side*1.15);
  Object.assign(doors[name],{len,side,label:'pintu',p:V(-side*.02,.95,len-.25)})}
 door('Pintu kanan depan',1,-.8,1.15);door('Pintu kiri depan',-1,-.8,1.15);
 door('Pintu kanan belakang',1,.35,.95);door('Pintu kiri belakang',-1,.35,.95);
-{const hg=hinge('Kap mesin',0,1.03,-.88,'x',.95);slab([[-.86,1.09],[-1.6,1.1,-2.19,.93],[-2.19,.87],[-1.6,1.03,-.86,1.03]],0,1.86,paint,hg,-.88,1.03,.05);slab([[-.95,.975],[-1.6,.975,-2.1,.84],[-2.1,.81],[-1.6,.94,-.95,.94]],0,1.66,liner,hg,-.88,1.03,.01)}
+{const hg=hinge('Kap mesin',0,1.03,-1.02,'x',.95);slab([[-1.02,1.09],[-1.6,1.1,-2.19,.93],[-2.19,.87],[-1.6,1.03,-1.02,1.03]],0,1.86,paint,hg,-1.02,1.03,.05);slab([[-1.04,.975],[-1.6,.975,-2.1,.84],[-2.1,.81],[-1.6,.94,-1.04,.94]],0,1.66,liner,hg,-1.02,1.03,.01)}
 const tr=hinge('Bagasi',0,1.75,1.95,'x',-1.5);slab([[2.14,.7],[2.2,.7],[2.26,1,2.17,1.2],[2.11,1.18],[2.2,1,2.14,.7]],0,1.84,paint,tr,1.95,1.75,.02);slab([[2.06,.74],[2.09,.74],[2.09,1.14],[2.06,1.14]],0,1.7,liner,tr,1.95,1.75,.005);slab([[2.16,1.2],[2.14,1.55,1.95,1.74],[1.93,1.72],[2.11,1.53,2.13,1.19]],0,1.68,glassR,tr,1.95,1.75,.004);
-Object.assign(doors['Kap mesin'],{label:'kap',p:V(0,.06,-1.28)});Object.assign(doors.Bagasi,{label:'bagasi',p:V(0,-1,.3)});
-const wipers=[-.1,.65].map(x=>{const g=new T.Group();g.position.set(x,1.08,-.86);g.rotation.set(.3,0,1.45);car.add(g);box(.025,.48,.025,dark,0,.24,0,g);return g});
+Object.assign(doors['Kap mesin'],{label:'kap',p:V(0,.06,-1.14)});Object.assign(doors.Bagasi,{label:'bagasi',p:V(0,-1,.3)});
+const black0=M(0x0c0d0f);
+// parit wiper: ceruk kecil di antara kap mesin dan kaca depan
+box(1.72,.02,.11,black0,0,1.03,-.945,car);
+const wipers=[-.72,.25].map(x=>{const g=new T.Group();g.position.set(x,1.085,-.937);g.rotation.set(.64,0,-Math.PI/2);car.add(g);
+ const poros=new T.Mesh(new T.CylinderGeometry(.018,.018,.02,10),black0);poros.rotation.x=Math.PI/2;g.add(poros);
+ box(.014,.3,.01,black0,0,.15,-.012,g);                  // gagang
+ box(.009,.2,.008,black0,-.012,.33,-.016,g).rotation.z=.06;   // ujung gagang
+ box(.034,.045,.014,black0,-.012,.27,-.012,g);           // penjepit
+ box(.008,.34,.012,black0,-.018,.27,-.006,g);            // rangka bilah
+ box(.006,.48,.014,black0,-.026,.26,.002,g);             // karet
+ return g});
+function gerakWiper(wt){for(const g of wipers)g.rotation.z=-Math.PI/2+.75*(1-Math.cos(wt))}
 // lampu
 function lamp(c,x,z){const m=M(0x555555,{emissive:0});m.userData.c=c;box(.25,.14,.06,m,x,.82,z,car);return m}
 const head=[lamp(0xffffcc,-.55,-2.26),lamp(0xffffcc,.55,-2.26)],tail=[lamp(0xff1100,-.55,2.22),lamp(0xff1100,.55,2.22)];
@@ -120,7 +131,7 @@ function drawCluster(blink){
  const on=st.engine,rp=on?rpm:0,ARR=(x,y,s)=>{c2.fillStyle='#3dff7a';c2.beginPath();c2.moveTo(x+s*14,y);c2.lineTo(x-s*8,y-12);c2.lineTo(x-s*8,y+12);c2.closePath();c2.fill()};
  c2.clearRect(0,0,512,200);c2.fillStyle='#04060a';c2.fillRect(0,0,512,200);c2.textAlign='center';
  const d=new Date(),clk=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
- const g=!on?'P':st.hb&&Math.abs(speed)<.3?'P':st.gear>0?'D':st.gear<0?'R':'N';
+const g=st.park?'P':st.gear>0?'D':st.gear<0?'R':'N';
  if(on){
   rr(96,22,236,156,14);c2.fillStyle='#0a1422';c2.fill();
   c2.font='bold 20px sans-serif';c2.fillStyle='#e8eef5';c2.fillText(clk,296,48);
@@ -132,14 +143,14 @@ function drawCluster(blink){
   c2.textAlign='center';c2.font='11px sans-serif';c2.fillStyle='#8fa3b8';for(let i=0;i<=6;i+=2){const a=Math.PI+Math.PI*i/6;c2.fillText(String(i),cx+Math.cos(a)*(R-27),cy+Math.sin(a)*(R-27)+4)}
   c2.font='10px sans-serif';c2.fillText('x1000 rpm',cx,cy+14);c2.font='bold 22px sans-serif';c2.fillStyle='#e8eef5';c2.fillText(String(Math.round(rp/10)*10),cx,cy-2);
  }
- c2.font='bold 46px sans-serif';c2.fillStyle=g==='P'?'#ff4d4d':g==='R'?'#ffd34d':on?'#ffffff':'#33404f';c2.fillText(g,on?305:214,on?162:118);
+ if(on)['P','R','N','D'].forEach((h,n)=>{c2.font='bold 26px sans-serif';c2.fillStyle=h===g?(h==='P'?'#ff4d4d':h==='R'?'#ffd34d':'#ffffff'):'#3d4b5e';c2.fillText(h,372+n*28,34)});
  if(!on){c2.font='bold 20px sans-serif';c2.fillStyle='#51657c';c2.fillText(clk,214,60);c2.font='13px sans-serif';c2.fillText('TRIP '+trip.toFixed(1)+' km',214,150)}
  // indikator kiri
  const tl=(y,txt,col,onv)=>{c2.textAlign='center';c2.font='bold 12px sans-serif';c2.fillStyle=onv?col:'#131c27';c2.fillText(txt,52,y)};
- tl(70,'LAMPU','#4dff7a',st.head);tl(94,'HAZARD','#ff5a5a',st.haz&&blink);tl(118,'READY','#4dff7a',on);tl(142,'A/C','#4db8ff',on&&st.ac);tl(166,'REM','#ff5a5a',st.hb);
+ tl(70,'LAMPU','#4dff7a',st.head);tl(94,'HAZARD','#ff5a5a',st.haz&&blink);tl(142,'A/C','#4db8ff',on&&st.ac);tl(166,'REM','#ff5a5a',st.hb);
  if(blink&&(st.haz||st.sein<0))ARR(30,30,-1);if(blink&&(st.haz||st.sein>0))ARR(482,30,1);
  // kanan: kecepatan digital, lampu rem tangan, bensin
- if(st.hb){c2.lineWidth=3;c2.strokeStyle='#ff3b30';c2.beginPath();c2.arc(366,46,17,0,7);c2.stroke();c2.font='bold 18px sans-serif';c2.fillStyle='#ff3b30';c2.fillText('P',366,53)}
+if(st.hb&&on){c2.lineWidth=3;c2.strokeStyle='#ff3b30';c2.beginPath();c2.arc(72,30,15,0,7);c2.stroke();c2.font='bold 16px sans-serif';c2.fillStyle='#ff3b30';c2.fillText('!',72,36)}
  c2.font='bold 100px sans-serif';c2.fillStyle=on?'#ffffff':'#2a3441';c2.fillText(String(on?Math.round(ds*3.6):0),432,128);c2.font='bold 18px sans-serif';c2.fillStyle=on?'#cfd8e3':'#2a3441';c2.fillText('km/h',436,156);
  const fuel=Math.max(0,.82-trip/540),n=Math.ceil(fuel*8);c2.font='bold 12px sans-serif';c2.fillStyle='#cfd8e3';c2.fillText('E',366,189);c2.fillText('F',502,189);
  for(let i=0;i<8;i++){c2.fillStyle=i<n?(fuel<.15?'#ff9a3c':'#eef3f8'):'#16202c';c2.fillRect(376+i*15,178,12,12)}
@@ -151,3 +162,19 @@ const wheel=new T.Group(),hands=new T.Group();col.add(wheel,hands);
 wheel.add(new T.Mesh(new T.TorusGeometry(.18,.025,10,32),dark));
 box(.34,.035,.02,dark,0,0,0,wheel);box(.035,.17,.02,dark,0,-.09,0,wheel);box(.02,.04,.03,yellow,0,.18,0,wheel);
 const hand=[-1,1].map(s=>({s,h:box(.065,.1,.07,skin,s*.18,.02,.02,hands),arm:box(.07,.07,1,shirt,0,0,0,car)}));
+// ===== BODI BELAKANG DIPANJANGKAN + RODA SEJAJAR FENDER =====
+{const P=.4,BATAS=1.93;car.updateMatrixWorld(true);
+ // semua yang berada di belakang kursi ke-3 digeser / ditarik mundur
+ for(const o of [...car.children]){if(o===tr){o.position.z+=P;continue}
+  if(!o.isMesh||o.material===seat)continue;
+  o.updateMatrix();const g=o.geometry;g.computeBoundingBox();const b=g.boundingBox.clone().applyMatrix4(o.matrix);
+  if(b.min.z>BATAS)o.position.z+=P;
+  else if(b.max.z>BATAS){g.applyMatrix4(o.matrix);o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1);
+   const p=g.attributes.position;for(let i=0;i<p.count;i++)if(p.getZ(i)>BATAS)p.setZ(i,p.getZ(i)+P);
+   p.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere()}}
+ spotR.position.z+=P;
+ mirrors[0].place=c=>{c.position.copy(bodyG.localToWorld(V(0,1.35,2.35+P)));c.lookAt(bodyG.localToWorld(V(0,1.2,40)))};
+ box(1.7,.04,.42,liner,0,.69,2.23,car);   // lantai bagasi
+ // roda masuk ke dalam garis fender
+ for(const w of wheels)w.g.position.x=Math.sign(w.g.position.x)*.83;
+ for(const q of sprs)q.b.x=q.t.x=Math.sign(q.b.x)*.66}
