@@ -95,7 +95,7 @@ function sfxDoor(open,name){if(!AC||!bus)return;const t=AC.currentTime+.01,hood=
  if(smp){const o=AC.createBufferSource(),g=AC.createGain();o.buffer=smp;o.playbackRate.value=hood||tr?.85:1;g.gain.value=open?.8:(st.inCar&&!st.third?2:1)*.9;o.connect(g);g.connect(bus);o.start();return}
  if(open){burst(bus,t,.035,'bandpass',2400,2.2,.5);burst(bus,t+.05,.22,'bandpass',hood||tr?900:520,1.1,.16,.04);if(tr||hood)burst(bus,t+.1,.7,'highpass',3200,.7,.07,.1)}   // tuas/kunci lepas + engsel (+ peredam gas)
  else{thump(bus,t,hood||tr?70:95,.17,.95);burst(bus,t,.14,'lowpass',600,.7,.6);burst(bus,t+.045,.03,'bandpass',2600,2.5,.45)}}                // bantingan + klik kunci
-function sfxWin(d,down){if(!AC||!bus||!sWin)return;const t=AC.currentTime+.01,rem=Math.abs((down?-.62:0)-(d.win?d.win.position.y:0)),dur=Math.max(.9,rem/.182);
+function sfxWin(d,down){const t=AC.currentTime+.01,rem=Math.abs((down?-.62:0)-(d.win?d.win.position.y:0)),dur=Math.max(.9,rem/.182);
  if(d.wsn)for(const n of d.wsn){try{n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0,t+.06);n.o.stop(t+.1)}catch(_){}}
  // rekaman pengguna: awal motor (0-0,5 dtk) + dengung (0,5-3,1) dipotong sepanjang jarak sisa + benturan di ujung (3,25-3,7)
  const V=(st.inCar&&!st.third?2.2:.9)*.5,S=.5,E=.45,mid=Math.max(.05,dur-S-E),ns=[];
@@ -105,16 +105,15 @@ function cabinSfx(f){if(!AC||!st.inCar||st.third)return;const g=AC.createGain();
 function sfxStalk(){cabinSfx((g,t)=>{burst(g,t,.02,'bandpass',1600,3,.55);thump(g,t,260,.06,.3);burst(g,t+.05,.015,'bandpass',2200,3,.25)})}   // tuas sein tersenggol: tak-tk
 function sfxHaz(){cabinSfx((g,t)=>{burst(g,t,.025,'bandpass',1900,2.5,.6);thump(g,t,320,.05,.35)})}
 function snd(buf,v){if(!AC||!buf||v<=0)return;const o=AC.createBufferSource(),g=AC.createGain();o.buffer=buf;g.gain.value=v;o.connect(g);g.connect(AC.destination);o.start()}
-const sndBeep = new Audio('unlock.mp3');
-let lockT=0;
-function sfxLock(unlock = false) {
-  clearTimeout(lockT);
-  sndBeep.currentTime = 0;
-  sndBeep.play().catch(() => {});
-  if (!unlock) {
-    lockT = setTimeout(() => {
-      sndBeep.pause();
-      sndBeep.currentTime = 0;
-    }, 120); // atur angka ini (ms) sampai pas di ujung "tit" pertama
-  }
-}
+let sBeep=null;
+const beepData=fetch('unlock.mp3').then(r=>r.arrayBuffer());
+function sfxLock(unlock=false){audioInit();if(!AC)return;
+ beepData.then(d=>sBeep||(sBeep=AC.decodeAudioData(d))).then(b=>{const o=AC.createBufferSource();o.buffer=b;o.connect(AC.destination);o.start(0,0,unlock?.8:.38)}).catch(e=>console.error(e))}
+// suara power window ikut kamera: senyap di third person, terdengar di first person
+let gJendela=null,gMotor=null;
+const kerasJendela=()=>st.inCar&&st.third?0:1;
+function gerbang(tujuan){const g=AC.createGain();g.gain.value=kerasJendela();g.connect(tujuan);return g}
+const winAsli=sfxWin,motorAsli=sfxMotor,updateSfxAsli=sfxUpdate;
+sfxWin=function(d,down){if(!AC||!bus)return;gJendela=gJendela||gerbang(bus);const b=bus;bus=gJendela;winAsli(d,down);bus=b};
+sfxMotor=function(d,i,on,wp){if(!AC||!sfxB)return;gMotor=gMotor||gerbang(sfxB);const b=sfxB;sfxB=gMotor;motorAsli(d,i,on,wp);sfxB=b};
+sfxUpdate=function(dt){updateSfxAsli(dt);for(const g of[gJendela,gMotor])if(g)g.gain.value=kerasJendela()};
