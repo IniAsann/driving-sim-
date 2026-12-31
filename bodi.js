@@ -26,8 +26,8 @@
 // ruang belok ban depan: roda sedikit ke dalam, dinding kolong depan digeser
 for(const w of wheels)if(w.front)w.g.position.x=Math.sign(w.g.position.x)*.8;
 for(const o of car.children){const p=o.isMesh&&o.geometry.parameters;if(!p)continue;
- if(o.position.z<0&&((p.width===.04&&p.height===.6)||(p.width===.2&&p.height===.38)))o.position.x=Math.sign(o.position.x)*.5;
- if(p.width===1.34&&p.depth===4.6)o.scale.x=.74}
+ if(o.position.z<0&&((p.width===.04&&p.height===.6)||(p.width===.2&&p.height===.38)))o.position.x=Math.sign(o.position.x)*.42;
+ if(p.width===1.34&&p.depth===4.6)o.scale.x=.62}
 // buang benda yang ditabrak ban depan saat belok
 for(const o of[...car.children]){const p=o.isMesh&&o.geometry.parameters;if(!p)continue;
  if(p.width===1.9&&p.height===.12&&p.depth===4.4){car.remove(o);              // lantai utuh diganti dua potong
