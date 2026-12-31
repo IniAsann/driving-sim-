@@ -5,7 +5,16 @@ function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHei
 const M=(c,o)=>new T.MeshLambertMaterial(Object.assign({color:c},o));
 function box(w,h,d,m,x,y,z,p=S){const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);p.add(b);return b}
 const hemi=new T.HemisphereLight(0xddeeff,0x445533,1);S.add(hemi);
-
+const sun=new T.DirectionalLight(0xffe8c4,.9);S.add(sun);
+R.toneMapping=T.ACESFilmicToneMapping;
+const sky=new T.Color(),fog=new T.FogExp2(0,.0028);let siap=false;
+// dipanggil otomatis tepat sebelum tiap render, jadi menimpa pengaturan di main.js
+S.onBeforeRender=()=>{const n=poolMat.opacity>0;
+ if(!siap){siap=true;mirrors.forEach(q=>q.m.material.toneMapped=false);panel.material.toneMapped=false}
+ sky.setHex(n?0x0e1630:0xa9cbe8);S.background=sky;fog.color.copy(sky);fog.density=n?.0035:.0028;S.fog=fog;
+ hemi.color.setHex(n?0x5a6fa8:0xcfe4ff);hemi.groundColor.setHex(n?0x15161c:0x5c5140);hemi.intensity=n?.45:.65;
+ sun.color.setHex(n?0x9db4ff:0xffe8c4);sun.intensity=n?.25:.9;sun.position.set(n?-40:60,90,n?-50:35);
+ R.toneMappingExposure=n?.95:1};
 const L=2000;let rs=11;const rnd=()=>(rs=rs*16807%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)];
 const white=M(0xeeeeee),yellow=M(0xf2c200);
 const gm=new T.Mesh(new T.BoxGeometry(L+600,1,L+600),M(0x6f8f5a));gm.position.y=-.52;S.add(gm);
@@ -27,9 +36,9 @@ const gl=mk(),pl=[];
 const tree=(x,z,y=.14)=>{addCol(x,z,.8,.8);bx(x,y,z,.35,2.6,.35,0x6b4a2f);bx(x,y+2.4,z,2.8,3,2.8,pick([0x3f7a3a,0x4d8a45,0x35692f]))};
 const slamp=(x,z,dx,dz)=>{addCol(x,z,.4,.4);bx(x,.14,z,.2,7,.2,0x55595e);bx(x+dx,7,z+dz,dx?2.2:.2,.2,dz?2.2:.2,0x55595e);bx(x+dx*2,6.8,z+dz*2,dx?.8:.5,.2,dz?.8:.5,0xfff2c0,0,0,0,gl);const qx=x+dx*3,qz=z+dz*3;for(const[u,v]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])pl.push(qx+u*9,.21,qz+v*9,u/2+.5,v/2+.5)};
 const rx=[-800,-600,-400,-200,0,200,400,600,800],rw=rx.map((_,i)=>i%2?16:28),xr=[-1000,...rx,1000],hw=[0,...rw.map(w=>w/2),0];
-function rtex(art){const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d');g.fillStyle='#3a3d42';g.fillRect(0,0,64,128);g.fillStyle='#e8e8e8';g.fillRect(1,0,2,128);g.fillRect(61,0,2,128);
- if(art){g.fillRect(13,0,2,64);g.fillRect(49,0,2,64)}else{g.fillStyle='#f2c200';g.fillRect(31,0,2,64)}
- const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,L/12);return t}
+function rtex(art){const c=document.createElement('canvas');c.width=128;c.height=256;const g=c.getContext('2d');g.fillStyle='#3a3d42';g.fillRect(0,0,128,256); for(let i=0;i<4500;i++){g.fillStyle=Math.random()<.5?'rgba(0,0,0,.18)':'rgba(255,255,255,.09)';g.fillRect(Math.random()*128,Math.random()*256,1,2)}g.fillStyle='#e8e8e8';g.fillRect(1,0,2,256);g.fillRect(61,0,2,256);
+ if(art){g.fillRect(13,0,2,64);g.fillRect(49,0,2,64)}else{g.fillStyle='#f2c200';g.fillRect(62,0,4,128)}
+ const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1,L/12);t.anisotropy=4;return t}
 const rt=[rtex(0),rtex(1)];
 rx.forEach((r,i)=>{const art=i%2?0:1,m=new T.MeshLambertMaterial({map:rt[art],polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  for(const ax of[0,1]){const g=new T.PlaneGeometry(rw[i],L+400);g.rotateX(-Math.PI/2);if(ax)g.rotateY(Math.PI/2);const o=new T.Mesh(g,m);o.position.set(ax?0:r,.02,ax?r:0);S.add(o)}
