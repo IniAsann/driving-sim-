@@ -5,6 +5,7 @@ const wpK=new T.Group();wpK.position.set(-.08,-.09,-.06);col.add(wpK);box(.15,.0
 const st={engine:false,head:false,haz:false,sein:0,night:false,inCar:true,wiper:false,seat:0,third:false,gear:0,hb:false,ac:1,locked:false,park:true},keys={};
 let jx=0,jy=0,wt=0,ds=0,fr=0,pS=0,wh=[.02,.02,.02,.02],SH=.02,SP=0,SR=0,SvH=0,SvP=0,SvR=0;const CL=[[-.83,-1.45],[-.83,1.65],[.83,-1.45],[.83,1.65]];
 let speed=0,steer=0,yaw=0,look=0,pitch=-.22,msgT=0;
+let sSteer=0,leanR=0;
 const me=V(0,1.65,0),$=id=>document.getElementById(id);
 function say(t){$('msg').textContent=t;msgT=3}
 function sit(i){if(st.locked&&!st.inCar)return say('Mobil terkunci');{st.seat=i;st.inCar=true;doors[seats[i][2]].open=false;look=0;pitch=-.22;jx=jy=0;$('knob').style.transform=''}}
@@ -89,8 +90,9 @@ function loop(now){
   else if(dr&&st.engine&&st.gear&&!g&&speed*st.gear>-.3&&speed*st.gear<2.2)speed+=st.gear*Math.min(.2*dt,2.2-speed*st.gear);
  else{const dec=g<0?9:.6+.0015*speed*speed;speed-=Math.sign(speed)*Math.min(Math.abs(speed),dec*dt)}
   speed=st.park?0:Math.max(-8,Math.min(40,speed));
- const yr=speed*Math.tan(steer*.5)/2.8,cap=9/Math.max(3,Math.abs(speed));const ywr=Math.max(-cap,Math.min(cap,yr));yaw+=ywr*dt;
- for(const w of wheels){if(w.front)w.g.rotation.y=steer*.36;w.r.rotation.x-=speed*dt/.38}
+  sSteer+=(steer-sSteer)*(1-Math.exp(-dt*8));   // setir dihaluskan
+ const yr=speed*Math.tan(sSteer*.55/(1+Math.abs(speed)*.012))/2.8,cap=9/Math.max(3,Math.abs(speed));const ywr=cap*Math.tanh(yr/cap);yaw+=ywr*dt;
+ for(const w of wheels){if(w.front)w.g.rotation.y=sSteer*.48;w.r.rotation.x-=speed*dt/.38}
  if(!st.inCar){
   const y=yaw+look,s=Math.max(-1,Math.min(1,turn-jx))*3*dt,a=Math.max(-1,Math.min(1,f-jy))*4*dt;
   me.x+=-Math.sin(y)*a-Math.cos(y)*s;me.z+=-Math.cos(y)*a+Math.sin(y)*s;
@@ -118,7 +120,8 @@ function loop(now){
   bodyG.rotation.x=SP*1.3;bodyG.rotation.z=SR;bodyG.position.y=SH-.04;car.position.y=0;bodyG.updateMatrix();
   wheels.forEach((w,i)=>{const[lx,lz]=CL[i],a=w.a||(w.a=w.g.position.clone()),r=Math.max(-.06,Math.min(.03,wh[i]-(SH-lz*SP*1.3+lx*SR)));
    w.g.position.set(a.x,.43+r,a.z).applyMatrix4(bodyG.matrix);w.g.rotation.order='XZY';w.g.rotation.x=SP*1.3;w.g.rotation.z=SR})}
- for(const k of['x','z'])if(Math.abs(car.position[k])>980){car.position[k]=Math.sign(car.position[k])*980;speed=0;say('Ujung peta, putar balik')}
+  leanR+=(Math.max(-.03,Math.min(.03,-speed*sSteer*.004))-leanR)*(1-Math.exp(-dt*4));bodyG.rotation.z+=leanR;   // body roll
+  for(const k of['x','z'])if(Math.abs(car.position[k])>980){car.position[k]=Math.sign(car.position[k])*980;speed=0;say('Ujung peta, putar balik')}
  for(const d of Object.values(doors)){d.g.rotation[d.axis]+=((d.open?d.max:0)-d.g.rotation[d.axis])*Math.min(1,dt*6);if(d.win){const dy=(d.wd?-.62:0)-d.win.position.y;d.win.position.y+=Math.sign(dy)*Math.min(Math.abs(dy),.182*dt)}}
    updateSpion(dt,st.fold);
  const ang=steer*3*Math.PI,k=Math.min(1,Math.abs(ang)/1.2);wheel.rotation.z=ang;sw.style.transform=`rotate(${-ang}rad)`;
