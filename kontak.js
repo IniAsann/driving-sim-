@@ -57,21 +57,20 @@ const panelSebelumKontak=drawCluster;drawCluster=function(blink){const t=tahap()
  if(t===1||t===2){const r=rpm,a=st.ac;rpm=0;st.engine=true;if(t===1)st.ac=0;panelSebelumKontak(blink);st.engine=false;rpm=r;st.ac=a}
    if(t===1||t===2){/* ...biarkan baris 57 kamu seperti aslinya... */}
  else panelSebelumKontak(blink);
- c2.fillStyle='#04060a';c2.fillRect(0,0,95,200);
-
   c2.fillStyle='#04060a';c2.fillRect(0,0,95,200);
+ if(blink&&(st.haz||st.sein<0)){c2.fillStyle='#3dff7a';c2.beginPath();c2.moveTo(16,30);c2.lineTo(38,18);c2.lineTo(38,42);c2.closePath();c2.fill()}   // sein kiri
  if(t===0)return;
- const cek=t>=2&&performance.now()-mulaiCek<2500;
- if(t===2){                                           // baris 1: indikator wajib mesin
-  ikonPanel('mesin',16,24,'#ffb020',.85);ikonPanel('oli',42,24,'#ff3b30',.85);ikonPanel('aki',69,24,'#ff3b30',.85)}
- if(cek){                                             // baris 2 (sejajar seatbelt) & baris 3
+ const cek=t===2&&performance.now()-mulaiCek<2500;    // hanya posisi ON
+ if(t===2){
+  ikonPanel('mesin',16,110,'#ffb020',.85);ikonPanel('oli',42,110,'#ff3b30',.85);ikonPanel('aki',69,110,'#ff3b30',.85)}
+ if(cek){
   ikonPanel('abs',16,52,'#ffb020',.85);ikonPanel('traksi',48,52,'#ffb020',.85);
   ikonPanel('eps',16,82,'#ff3b30',.85);ikonPanel('suhu',48,82,'#ff3b30',.85);ikonPanel('airbag',76,82,'#ff3b30',.85)}
  if(t>=2&&belumPasang()&&(Math.abs(speed)<=1||blink)){ // gambar ulang seatbelt agar utuh & sejajar
   c2.save();c2.translate(76,52);c2.scale(.85,.85);c2.strokeStyle=c2.fillStyle='#ff3b30';c2.lineWidth=2.5;c2.lineCap=c2.lineJoin='round';
   c2.beginPath();c2.arc(0,-8,4,0,7);c2.fill();c2.beginPath();c2.moveTo(-5,12);c2.lineTo(-5,1);c2.quadraticCurveTo(0,-5,5,1);c2.lineTo(5,12);c2.stroke();
   c2.beginPath();c2.moveTo(8,-4);c2.lineTo(-8,12);c2.stroke();c2.restore()}
- if(st.head)ikonPanel('lampu',cek?16:48,cek?110:52,'#4dff7a',.85);
+ if(st.head)ikonPanel('lampu',66,30,'#4dff7a',.85);
  if(t>=2&&remTangan()){c2.save();c2.translate(c2.canvas.width-145,95);c2.scale(.85,.85);c2.strokeStyle=c2.fillStyle='#ff3b30';c2.lineWidth=2.5;
   c2.beginPath();c2.arc(0,0,9,0,7);c2.stroke();c2.beginPath();c2.arc(0,0,12.5,2.3,4);c2.stroke();c2.beginPath();c2.arc(0,0,12.5,-.8,.8);c2.stroke();
   c2.font='bold 11px sans-serif';c2.textAlign='center';c2.textBaseline='middle';c2.fillText('P',0,1);c2.restore()}};                                                
