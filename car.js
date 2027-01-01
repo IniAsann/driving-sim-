@@ -1,3 +1,4 @@
+// ================= dari car.js =================
 // MOBIL (setir kanan)
 const car=new T.Group();S.add(car);car.position.set(-6,0,0);const bodyG=new T.Group();car.add(bodyG);
 const paint=new T.MeshPhongMaterial({color:0xdfe3e8,shininess:90,specular:0x666666}),dark=M(0x22252a),liner=M(0x060607),seat=M(0x34363a),skin=M(0xc68e6a),shirt=M(0x2d5d8c);
@@ -20,7 +21,7 @@ for(const x of[-.92,.92]){
  slab([[1.36,1.1],[2,1.13],[1.93,1.55,1.66,1.69],[1.36,1.71]],x*.96,.02,glassS,car,0,0,.004);
  slab([[-.92,1.08],[-.65,1.52,-.33,1.71],[-.28,1.68],[-.62,1.48,-.83,1.08]],x*.94,.08,paint);
  for(const z of[.35,1.33])box(.05,.66,.06,dark,x*.97,1.4,z,car)}
-slab([[-.35,1.69],[.4,1.88,1.2,1.83],[1.8,1.81,2.08,1.72],[2.04,1.68],[1.2,1.77,.4,1.78],[-.05,1.78,-.35,1.66]],0,1.82,paint,car,0,0,.06);
+slab([[-.35,1.69],[.4,1.88,1.2,1.83],[1.62,1.82,1.84,1.81],[1.84,1.765],[1.2,1.77,.4,1.78],[-.05,1.78,-.35,1.66]],0,1.82,paint,car,0,0,.06);
 slab([[-.9,1.08],[-.65,1.5,-.33,1.69],[-.31,1.67],[-.63,1.48,-.88,1.08]],0,1.7,glass,car,0,0,.004);
 box(.5,.35,.6,M(0x777777),0,.68,-1.5,car);box(.4,.2,.3,dark,-.4,.6,-1.8,car);
 const wheels=[];
@@ -55,7 +56,7 @@ function door(name,side,z,len){const g=hinge(name,side*.95,0,z,'y',side*1.15);
  Object.assign(doors[name],{len,side,label:'pintu',p:V(-side*.02,.95,len-.25)})}
 door('Pintu kanan depan',1,-.8,1.15);door('Pintu kiri depan',-1,-.8,1.15);
 door('Pintu kanan belakang',1,.35,.95);door('Pintu kiri belakang',-1,.35,.95);
-{const hg=hinge('Kap mesin',0,1.03,-1.02,'x',.95);slab([[-1.02,1.09],[-1.6,1.1,-2.19,.93],[-2.19,.87],[-1.6,1.03,-1.02,1.03]],0,1.86,paint,hg,-1.02,1.03,.05);slab([[-1.04,.975],[-1.6,.975,-2.1,.84],[-2.1,.81],[-1.6,.94,-1.04,.94]],0,1.66,liner,hg,-1.02,1.03,.01)}
+{const hg=hinge('Kap mesin',0,1.03,-1.02,'x',.95);slab([[-1,1.125],[-1.6,1.135,-2.21,.965],[-2.21,.935],[-1.6,1.105,-1,1.095]],0,1.86,paint,hg,-1.02,1.03,.015);slab([[-1.04,1.075],[-1.6,1.075,-2.14,.92],[-2.14,.9],[-1.6,1.05,-1.04,1.05]],0,1.66,liner,hg,-1.02,1.03,.01)}
 const tr=hinge('Bagasi',0,1.75,1.95,'x',-1.5);slab([[2.14,.7],[2.2,.7],[2.26,1,2.17,1.2],[2.11,1.18],[2.2,1,2.14,.7]],0,1.84,paint,tr,1.95,1.75,.02);slab([[2.06,.74],[2.09,.74],[2.09,1.14],[2.06,1.14]],0,1.7,liner,tr,1.95,1.75,.005);slab([[2.16,1.2],[2.14,1.55,1.95,1.74],[1.93,1.72],[2.11,1.53,2.13,1.19]],0,1.68,glassR,tr,1.95,1.75,.004);
 Object.assign(doors['Kap mesin'],{label:'kap',p:V(0,.06,-1.14)});Object.assign(doors.Bagasi,{label:'bagasi',p:V(0,-1,.3)});
 const black0=M(0x0c0d0f);
@@ -178,3 +179,64 @@ const hand=[-1,1].map(s=>({s,h:box(.065,.1,.07,skin,s*.18,.02,.02,hands),arm:box
  // roda masuk ke dalam garis fender
  for(const w of wheels)w.g.position.x=Math.sign(w.g.position.x)*.83;
  for(const q of sprs)q.b.x=q.t.x=Math.sign(q.b.x)*.66}
+;
+// ===== SPOILER IKUT PINTU BAGASI =====
+{const lama=tr.position.clone(),baru=V(0,1.8,1.9),geser=baru.clone().sub(lama);
+ // engsel dipindah ke sambungan atap; isi pintu bagasi tetap di tempatnya
+ tr.position.copy(baru);for(const o of tr.children)o.position.sub(geser);doors.Bagasi.p.sub(geser);
+ slab([[1.9,1.805],[2.25,1.8,2.5,1.72],[2.46,1.675],[2.2,1.75,1.9,1.765]],0,1.82,paint,tr,baru.z,baru.y,.04)}
+// ================= dari bodi.js =================
+// BODI MONOKOK (muat setelah car.js, sebelum weather.js)
+{const Z=1.65,doff=new T.MeshBasicMaterial({color:0x050506}),plat=M(0x121315);
+ // roda belakang dimundurkan: overhang belakang lebih pendek
+ for(const w of wheels)if(!w.front)w.g.position.z=Z;
+ for(const q of sprs)if(q.b.z>0)q.b.z=q.t.z=Z;
+ for(const o of car.children){const p=o.isMesh&&o.geometry.parameters;if(p&&p.width===.2&&p.height===.38&&p.depth===.95&&o.position.z>0)o.position.z=Z}
+ // lengkungan fender belakang ikut mundur (panel samping & pintu belakang)
+ const geser=z=>.2*Math.max(0,Math.min(1,(z-.45)/.54,(2.6-z)/.67));
+ const panel=[...car.children];for(const n of['Pintu kanan belakang','Pintu kiri belakang'])panel.push(...doors[n].g.children);
+ for(const o of panel){if(!o.isMesh||(o.material!==paint&&o.material!==liner)||o.geometry.parameters&&o.geometry.parameters.width!==undefined)continue;
+  o.updateMatrix();const g=o.geometry;g.computeBoundingBox();const b=g.boundingBox;if(b.max.x-b.min.x>.2)continue;
+  const dz=o.parent===car?0:o.parent.position.z,p=g.attributes.position;
+  if(o.parent===car){g.applyMatrix4(o.matrix);o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1)}
+  for(let i=0;i<p.count;i++)if(p.getY(i)<.95)p.setZ(i,p.getZ(i)+geser(p.getZ(i)+dz));
+  p.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere()}
+ for(const x of[-1,1]){
+  // side skirt / rocker: satu garis lurus dengan bawah bemper
+  box(.11,.13,2.26,dark,x*.93,.435,.1,car);box(.11,.13,.3,dark,x*.93,.435,-2.05,car);box(.11,.13,.5,dark,x*.93,.435,2.34,car);
+  // inner fender hitam doff di belakang tiap ban
+  for(const z of[-1.45,Z]){box(.04,.6,.98,doff,x*.66,.61,z,car);box(.3,.04,.98,doff,x*.8,.9,z,car)}}
+ // pelat kolong rata
+ box(1.34,.05,4.6,plat,0,.37,.2,car);                 // tengah, depan sampai belakang
+ box(1.84,.05,.55,plat,0,.385,2.33,car);              // belakang roda belakang
+ box(1.84,.05,.3,plat,0,.385,-2.04,car);              // depan roda depan
+ box(1.86,.11,.1,dark,0,.425,-2.19,car);box(1.86,.11,.1,dark,0,.425,2.58,car)}  // bibir bawah bemper
+// ruang belok ban depan: roda sedikit ke dalam, dinding kolong depan digeser
+for(const w of wheels)if(w.front)w.g.position.x=Math.sign(w.g.position.x)*.8;
+for(const o of car.children){const p=o.isMesh&&o.geometry.parameters;if(!p)continue;
+ if(o.position.z<0&&((p.width===.04&&p.height===.6)||(p.width===.2&&p.height===.38)))o.position.x=Math.sign(o.position.x)*.42;
+ if(p.width===1.34&&p.depth===4.6)o.scale.x=.62}
+// buang benda yang ditabrak ban depan saat belok
+for(const o of[...car.children]){const p=o.isMesh&&o.geometry.parameters;if(!p)continue;
+ if(p.width===1.9&&p.height===.12&&p.depth===4.4){car.remove(o);              // lantai utuh diganti dua potong
+  box(1.9,.12,3.6,dark,0,.42,.8,car);box(.96,.12,1.2,dark,0,.42,-1.6,car)}
+ else if(p.width===.04&&p.height===.07&&p.depth===2.4)car.remove(o);          // side skirt lama
+ else if(p.width===.2&&p.height===.38&&o.position.z<0)car.remove(o);          // liner depan lama
+ else if(p.width===.4&&p.height===.2&&p.depth===.3)o.position.x=-.24}         // kotak aki
+// lengkungan fender depan dinaikkan sedikit supaya ban tidak menabrak saat suspensi turun
+for(const o of car.children){if(!o.isMesh||o.material!==paint)continue;const g=o.geometry;g.computeBoundingBox();const b=g.boundingBox;
+ if(b.max.x-b.min.x>.2||b.min.z>-2||b.max.z>-.7)continue;const p=g.attributes.position;
+ for(let i=0;i<p.count;i++){const y=p.getY(i),z=p.getZ(i);if(z>-1.96&&z<-.94&&y>.5&&y<.93)p.setY(i,.45+(y-.45)*1.14)}
+ p.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere()}
+// ban belakang: beri ruang, naikkan lengkungan fender, buang sun visor yang menonjol
+for(const o of[...car.children]){const p=o.isMesh&&o.geometry.parameters;if(!p)continue;
+ if(p.width===1.9&&p.height===.12&&p.depth===3.6){car.remove(o);box(1.9,.12,2.2,dark,0,.42,.1,car);box(1.32,.12,1.4,dark,0,.42,1.9,car)}
+ else if(p.width===.2&&p.height===.38&&o.position.z>0)car.remove(o);
+ else if(p.width===.34&&p.height===.02&&p.depth===.2)car.remove(o)}
+{const panel=[...car.children];for(const n of['Pintu kanan belakang','Pintu kiri belakang'])panel.push(...doors[n].g.children);
+ for(const o of panel){if(!o.isMesh||(o.material!==paint&&o.material!==liner)||o.geometry.parameters&&o.geometry.parameters.width!==undefined)continue;
+  const g=o.geometry;g.computeBoundingBox();const b=g.boundingBox,dz=o.parent===car?0:o.parent.position.z;
+  if(b.max.x-b.min.x>.2||b.max.z+dz<1.2||b.min.z+dz>2.2)continue;const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const y=p.getY(i),z=p.getZ(i)+dz;if(z>1.14&&z<2.18&&y>.5&&y<.93)p.setY(i,.45+(y-.45)*1.14)}
+  p.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere()}}
+;
