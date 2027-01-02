@@ -311,4 +311,50 @@ const cuacaSebelumKaca=updateCuaca;
 updateCuaca=function(dt){cuacaSebelumKaca(dt);
  const dalam=st.inCar&&!st.third,malam=Math.min(1,poolMat.opacity/.9);
  glassS.opacity=dalam?.48-.1*malam:.6;glassS.emissive.setHex(dalam&&malam>.5?0x0a1119:0)};
-;
+// ===== TOMBOL & GERAK WIPER BELAKANG =====
+let wiperB=false,wtB=0;
+const tombolWiperB=btn('Wiper Blk',()=>{if(tahap()<1)return say('Butuh posisi ACC');wiperB=!wiperB},$('menu'));
+btns.push({b:tombolWiperB,on:()=>wiperB});
+const cuacaSebelumWiperB=updateCuaca;updateCuaca=function(dt){cuacaSebelumWiperB(dt);
+ if(tahap()<1)wiperB=false;
+ if(wiperB||wtB%(Math.PI*2)>.15)wtB+=dt*4;else wtB=0;
+ wiperBelakang.rotation.z=1.45-1.1*(1-Math.cos(wtB))};
+// ===== AIR HUJAN DI KACA BELAKANG (disapu wiper belakang) =====
+const kacaB=kanvas(512,256),airB=bahanAir(kacaB),alirB=[];let ujungB=null,keringB=0;
+for(const o of tr.children.filter(o=>o.material===glassR))o.children.filter(c=>c.material===airBodi).forEach(c=>o.remove(c));
+const lapisB=(()=>{const g=new T.PlaneGeometry(1.68,1,12,16),p=g.attributes.position,uv=g.attributes.uv;
+ for(let i=0;i<p.count;i++){const t=uv.getY(i);p.setXYZ(i,p.getX(i),1.2+.7*t-.16*t*t-tr.position.y+.003,2.56-.04*t-.17*t*t-tr.position.z+.008)}
+ g.computeVertexNormals();const m=new T.Mesh(g,airB);tr.add(m);return m})();
+// titik pada bilah -> posisi di kanvas kaca belakang
+function diKacaB(h){const p=V(-.016,h,0).applyMatrix4(wiperBelakang.matrix),t=(.7-Math.sqrt(Math.max(0,.49-.64*(p.y+tr.position.y-1.2))))/.32;
+ return[(p.x+.84)/1.68*512,(1-Math.max(-.05,Math.min(1,t)))*256]}
+function sapuB(){const g=kacaB.g;wiperBelakang.updateMatrix();const kini=[.06,.15,.24,.33,.42].map(diKacaB),lama=ujungB;ujungB=kini;if(!lama)return;
+ const geser=Math.hypot(kini[4][0]-lama[4][0],kini[4][1]-lama[4][1]);if(geser<.5)return;
+ g.globalCompositeOperation='destination-out';g.fillStyle=g.strokeStyle='rgba(0,0,0,.85)';
+ g.beginPath();lama.forEach((q,n)=>n?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));for(let n=4;n>=0;n--)g.lineTo(kini[n][0],kini[n][1]);g.closePath();g.fill();
+ for(let n=alirB.length-1;n>=0;n--)if(g.isPointInPath(alirB[n].x,alirB[n].y))alirB.splice(n,1);
+ g.lineWidth=4;g.beginPath();kini.forEach((q,n)=>n?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.globalCompositeOperation='source-over';
+ if(adaAir)for(let n=Math.min(8,geser/4);n>0;n--){const f=Math.random();   // butiran di batas ujung wiper
+  butir(g,lama[4][0]+(kini[4][0]-lama[4][0])*f+Math.random()*7-3.5,lama[4][1]+(kini[4][1]-lama[4][1])*f+Math.random()*7-3.5,.8+Math.random()*1.8)}
+ kacaB.t.needsUpdate=true}
+const cuacaSebelumAirB=updateCuaca;updateCuaca=function(dt){cuacaSebelumAirB(dt);
+ const hujan=W.hujan>.03?W.hujan:0,g=kacaB.g;
+ if(hujan)tetesan(kacaB,Math.round(hujan*190*dt+Math.random()));
+ else if(adaAir&&(keringB-=dt)<0){keringB=1;g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,.05)';g.fillRect(0,0,512,256);g.globalCompositeOperation='source-over';kacaB.t.needsUpdate=true}
+ if(adaAir)alirkan(kacaB,alirB,14,hujan,dt,0);
+ sapuB();
+ if(!adaAir){g.clearRect(0,0,512,256);alirB.length=0}
+ airB.opacity=Math.min(1,basah*4);lapisB.visible=adaAir};
+// ===== LIMITER KECEPATAN =====
+const PILIHAN=[0,20,30,60,80];let iBatas=0,vLalu=0;
+const ikonBatas=n=>'<svg width="30" height="30" viewBox="0 0 30 30" style="vertical-align:middle;pointer-events:none">'+(n
+ ?'<circle cx="15" cy="15" r="13" fill="#fff" stroke="#e0352b" stroke-width="3.5"/><text x="15" y="19.5" text-anchor="middle" font-size="12" font-weight="bold" fill="#111">'+n+'</text>'
+ :'<path d="M4 21a11 11 0 1 1 22 0M15 21l6-8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="15" cy="21" r="2.5" fill="currentColor"/>')+'</svg>';
+const tombolBatas=btn('',()=>{if(st.seat>0)return say('Hanya pengemudi');iBatas=(iBatas+1)%PILIHAN.length;const n=PILIHAN[iBatas];
+ tombolBatas.innerHTML=ikonBatas(n);say(n?'Limiter '+n+' km/jam':'Limiter mati')},$('top'));
+tombolBatas.innerHTML=ikonBatas(0);tombolBatas.title='Limiter kecepatan';tombolBatas.style.cssText+=';width:46px;height:46px;padding:0;border-radius:10px';
+btns.push({b:tombolBatas,on:()=>iBatas>0});
+const cuacaSebelumBatas=updateCuaca;updateCuaca=function(dt){cuacaSebelumBatas(dt);
+ const maks=PILIHAN[iBatas]/3.6;
+ if(maks&&speed>maks)speed=Math.max(maks,Math.min(speed,vLalu)-4*dt);   // turun halus bila sudah terlanjur lebih cepat
+ vLalu=speed};
