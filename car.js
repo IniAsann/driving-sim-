@@ -21,7 +21,7 @@ for(const x of[-.92,.92]){
  slab([[1.36,1.1],[2,1.13],[1.93,1.55,1.66,1.69],[1.36,1.71]],x*.96,.02,glassS,car,0,0,.004);
  slab([[-.92,1.08],[-.65,1.52,-.33,1.71],[-.28,1.68],[-.62,1.48,-.83,1.08]],x*.94,.08,paint);
  for(const z of[.35,1.33])box(.05,.66,.06,dark,x*.97,1.4,z,car)}
-slab([[-.35,1.69],[.4,1.88,1.2,1.83],[1.62,1.82,1.84,1.81],[1.84,1.765],[1.2,1.77,.4,1.78],[-.05,1.78,-.35,1.66]],0,1.82,paint,car,0,0,.06);
+slab([[-.35,1.69],[.4,1.88,1.2,1.83],[1.62,1.82,1.94,1.79],[1.94,1.745],[1.2,1.77,.4,1.78],[-.05,1.78,-.35,1.66]],0,1.82,paint,car,0,0,.06);
 slab([[-.9,1.08],[-.65,1.5,-.33,1.69],[-.31,1.67],[-.63,1.48,-.88,1.08]],0,1.7,glass,car,0,0,.004);
 box(.5,.35,.6,M(0x777777),0,.68,-1.5,car);box(.4,.2,.3,dark,-.4,.6,-1.8,car);
 const wheels=[];
@@ -179,12 +179,13 @@ const hand=[-1,1].map(s=>({s,h:box(.065,.1,.07,skin,s*.18,.02,.02,hands),arm:box
  // roda masuk ke dalam garis fender
  for(const w of wheels)w.g.position.x=Math.sign(w.g.position.x)*.83;
  for(const q of sprs)q.b.x=q.t.x=Math.sign(q.b.x)*.66}
-;
 // ===== SPOILER IKUT PINTU BAGASI =====
-{const lama=tr.position.clone(),baru=V(0,1.8,1.9),geser=baru.clone().sub(lama);
- // engsel dipindah ke sambungan atap; isi pintu bagasi tetap di tempatnya
+{const lama=tr.position.clone(),baru=V(0,1.76,2.38),geser=baru.clone().sub(lama);
  tr.position.copy(baru);for(const o of tr.children)o.position.sub(geser);doors.Bagasi.p.sub(geser);
- slab([[1.9,1.805],[2.25,1.8,2.5,1.72],[2.46,1.675],[2.2,1.75,1.9,1.765]],0,1.82,paint,tr,baru.z,baru.y,.04)}
+ slab([[2.43,1.795],[2.52,1.78,2.6,1.73],[2.57,1.7],[2.5,1.74,2.43,1.75]],0,1.82,paint,tr,baru.z,baru.y,.025)}
+// lampu mundur menempel di bumper, knalpot ditarik ke balik bumper
+for(const o of car.children)if(rvm.includes(o.material))o.position.z=2.685;
+for(const o of car.children){const p=o.isMesh&&o.geometry.parameters;if(p&&p.radiusTop===.04&&p.height===.25)o.position.set(.6,.35,2.53)}
 // ================= dari bodi.js =================
 // BODI MONOKOK (muat setelah car.js, sebelum weather.js)
 {const Z=1.65,doff=new T.MeshBasicMaterial({color:0x050506}),plat=M(0x121315);
@@ -239,4 +240,10 @@ for(const o of[...car.children]){const p=o.isMesh&&o.geometry.parameters;if(!p)c
   if(b.max.x-b.min.x>.2||b.max.z+dz<1.2||b.min.z+dz>2.2)continue;const p=g.attributes.position;
   for(let i=0;i<p.count;i++){const y=p.getY(i),z=p.getZ(i)+dz;if(z>1.14&&z<2.18&&y>.5&&y<.93)p.setY(i,.45+(y-.45)*1.14)}
   p.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere()}}
-;
+// ===== REAR DEFOGGER + WIPER BELAKANG =====
+const wiperBelakang=new T.Group();
+{const garis=M(0xb5703c),q=(a,b,c,t)=>(1-t)*(1-t)*a+2*t*(1-t)*b+t*t*c;
+ for(let t=.1;t<.8;t+=.1)box(1.5-.18*t,.005,.005,garis,0,q(1.19,1.53,1.72,t)-.003-tr.position.y,q(2.53,2.51,2.33,t)-.008-tr.position.z,tr);
+ wiperBelakang.position.set(0,1.22-tr.position.y,2.61-tr.position.z);wiperBelakang.rotation.set(-.25,0,1.45);tr.add(wiperBelakang);
+ box(.04,.04,.04,black0,0,0,-.015,wiperBelakang);box(.018,.32,.012,black0,0,.16,0,wiperBelakang);box(.012,.36,.016,black0,-.016,.24,-.008,wiperBelakang)}
+
